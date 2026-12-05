@@ -75,7 +75,7 @@ class Snace:
         start_y = min_y + (y_steps // 2) * diameter
         start_x = max(start_x, min_x + (3 * diameter))
 
-        return Snace(
+        snake = Snace(
             x_1=start_x,
             y=start_y,
             farbe="red",
@@ -88,6 +88,8 @@ class Snace:
             min_y=min_y,
             max_y=max_y,
         )
+        snake.set_direction("right")
+        return snake
 
     def set_direction(self, direction):
         if direction not in DIRECTION_VECTORS:

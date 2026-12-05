@@ -9,7 +9,7 @@ import time
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
-LINE_COLOR = "#ff0000"
+LINE_COLOR = "#ff0000ff"
 LINE_WIDTH = 4
 SPIELRAND = 50
 KREIS_DURCHMESSER = 50
@@ -106,6 +106,7 @@ def start_game():
     return jsonify(Data.get_start_game_data(game))
 
 
+@app.route("/api/update_field_size", methods=["POST"])
 @app.route("/update_field_size", methods=["POST"])
 def update_field_size():
     data = request.get_json(silent=True) or {}

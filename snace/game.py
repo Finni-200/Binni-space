@@ -140,7 +140,7 @@ class Game:
             self.snake.max_x,
             self.snake.min_y,
             self.snake.max_y,
-            0.05,
+            0.30,
         )
 
         if self._tollerranz_touch(self.angry_bird):

@@ -8,12 +8,42 @@ let mouthPhase = 0;
 let fieldWidth = 1800;
 let fieldHeight = 950;
 let gameStarted = false;
+const profileScreen = document.getElementById("profile-screen");
+const profileNameInput = document.getElementById("player-name");
+const profileColorInput = document.getElementById("player-color");
+const profilePreview = document.getElementById("profile-preview");
+const profileContinue = document.getElementById("profile-continue");
+const profileError = document.getElementById("profile-error");
 const introScreen = document.getElementById("intro-screen");
 const introScore = document.getElementById("intro-score");
 const introComparison = document.getElementById("intro-comparison");
 const startButton = document.getElementById("start-button");
 const closeButton = document.getElementById("close-button");
 const quitButton = document.getElementById("quit-button");
+
+let playerName = "";
+let playerColor = profileColorInput.value;
+
+profileColorInput.addEventListener("input", () => {
+    playerColor = profileColorInput.value;
+    profilePreview.style.background = playerColor;
+    profilePreview.style.boxShadow = `0 0 16px ${playerColor}`;
+});
+
+profileContinue.addEventListener("click", () => {
+    playerName = profileNameInput.value.trim();
+
+    if (!playerName) {
+        profileError.textContent = "Bitte gib deinen Namen ein.";
+        profileNameInput.focus();
+        return;
+    }
+
+    playerColor = profileColorInput.value;
+    profileError.textContent = "";
+    profileScreen.hidden = true;
+    introScreen.hidden = false;
+});
 
 startButton.addEventListener("click", async () => {
     try {
@@ -144,47 +174,58 @@ async function updateSnake() {
         // ---------------------------------------------
 
         circles.forEach((circle, index) => {
-
-            let elem =
-                document.getElementById(`circle-${index}`);
-
+            let elem = document.getElementById(`circle-${index}`);
 
             if (!elem) {
-
                 elem = document.createElementNS(
                     "http://www.w3.org/2000/svg",
                     "circle"
                 );
-
-                elem.setAttribute(
-                    "id",
-                    `circle-${index}`
-                );
-
+                elem.setAttribute("id", `circle-${index}`);
                 svg.appendChild(elem);
             }
-
 
             elem.setAttribute("cx", circle.cx);
             elem.setAttribute("cy", circle.cy);
             elem.setAttribute("r", circle.r);
-            elem.setAttribute("fill", circle.color);
+            elem.setAttribute("fill", playerColor);
+            elem.style.fill = playerColor;
+            elem.style.filter = `drop-shadow(0 0 8px ${playerColor})`;
         });
 
-
-        // Alte Schlangenteile entfernen
-        const existingCircles =
-            Array.from(
-                svg.querySelectorAll('[id^="circle-"]')
+        let nameLabel = document.getElementById("player-name-label");
+        if (!nameLabel) {
+            nameLabel = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "text"
             );
+            nameLabel.setAttribute("id", "player-name-label");
+            nameLabel.setAttribute("text-anchor", "middle");
+            nameLabel.setAttribute("font-size", "18");
+            nameLabel.setAttribute("font-weight", "700");
+            nameLabel.setAttribute("font-family", "Segoe UI, Arial, sans-serif");
+            nameLabel.setAttribute("fill", "#ffffff");
+            nameLabel.setAttribute("stroke", "#1a1033");
+            nameLabel.setAttribute("stroke-width", "3");
+            nameLabel.setAttribute("paint-order", "stroke");
+            svg.appendChild(nameLabel);
+        }
 
-        existingCircles.forEach(elem => {
+        if (circles.length > 0) {
+            const head = circles[0];
+            nameLabel.textContent = playerName;
+            nameLabel.setAttribute("x", head.cx);
+            nameLabel.setAttribute("y", head.cy - head.r - 10);
+            nameLabel.style.display = playerName ? "block" : "none";
+        } else {
+            nameLabel.style.display = "none";
+        }
 
-            const index =
-                Number(
-                    elem.id.replace("circle-", "")
-                );
-
+        const existingCircles = Array.from(
+            svg.querySelectorAll('[id^="circle-"]')
+        );
+        existingCircles.forEach((elem) => {
+            const index = Number(elem.id.replace("circle-", ""));
             if (index >= circles.length) {
                 elem.remove();
             }
@@ -413,30 +454,19 @@ document.addEventListener(
 
         let richtung = null;
 
-
         if (event.key === "ArrowUp") {
             richtung = "up";
-        }
-
-        else if (event.key === "ArrowDown") {
+        } else if (event.key === "ArrowDown") {
             richtung = "down";
-        }
-
-        else if (event.key === "ArrowLeft") {
+        } else if (event.key === "ArrowLeft") {
             richtung = "left";
-        }
-
-        else if (event.key === "ArrowRight") {
+        } else if (event.key === "ArrowRight") {
             richtung = "right";
         }
 
-
         if (richtung) {
-
-            await fetch(
-                "/richtung/" + richtung
-            );
-
+            event.preventDefault();
+            await fetch("/richtung/" + richtung);
         }
 
     }

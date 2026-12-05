@@ -6,215 +6,383 @@
 
     <title>Snace</title>
 
-    <style>
-/* Grundlayout: volle Bildschirmgröße und dunkler Hintergrund */
-html, body{
-    width:100%;
-    height:100%;
-    margin:0;
-    overflow:hidden;
-    background:linear-gradient(135deg,#08131f,#10283d,#061018);
-    font-family:Arial,Helvetica,sans-serif;
+<style>
+/* =========================
+   GRUNDLAYOUT
+========================= */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b0718, #17102b, #080d1a);
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* Intro-Bildschirm: Startoverlay vor dem eigentlichen Spiel */
-#intro-screen{
-    position:fixed;
-    inset:0;
-    z-index:2;
-    display:grid;
-    place-items:center;
-    overflow:hidden;
-    background:radial-gradient(ellipse at center,#122a3d 0%,#08131f 64%,#061018 100%);
+/* =========================
+   INTRO SCREEN
+========================= */
+#intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 40%, #28184b, transparent 55%),
+        linear-gradient(135deg, #080612, #120d25, #050810);
 }
 
-#intro-screen[hidden]{
-    display:none;
+#intro-screen[hidden] {
+    display: none;
 }
 
-.intro-orb{
-    position:absolute;
-    width:clamp(72px,12vw,150px);
-    aspect-ratio:1;
-    border:2px solid #ffb3ff;
-    border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#ffc8ff,#ff00b7 75%);
-    box-shadow:0 0 12px #ff00cc,0 0 34px #ff00cc;
-    opacity:.8;
+/* Dekorative Kugeln */
+.intro-orb {
+    position: absolute;
+    width: clamp(72px, 12vw, 150px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #e0b3ff, #8b5cf6 70%);
+    box-shadow:
+        0 0 20px #a855f7,
+        0 0 50px #7c3aed;
+    opacity: .7;
 }
 
-.intro-orb.one{top:12%;left:12%;}
-.intro-orb.two{right:12%;bottom:13%;width:clamp(48px,8vw,100px);border-color:#b6fff7;background:radial-gradient(circle at 35% 30%,#b6fff7,#00b7ff 75%);box-shadow:0 0 12px #00e5ff,0 0 34px #00e5ff;}
-.intro-orb.three{right:24%;top:16%;width:clamp(24px,4vw,50px);border:1px solid #fff27d;background:radial-gradient(circle at 35% 30%,#fff27d,#ff5555 75%);box-shadow:0 0 10px #ff5555,0 0 24px #ff5555;}
-
-.intro-content{
-    position:relative;
-    z-index:1;
-    width:min(620px,calc(100% - 40px));
-    padding:48px 28px;
-    text-align:center;
+.intro-orb.one {
+    top: 12%;
+    left: 12%;
 }
 
-.intro-content h1{
-    margin:0 0 18px;
-    color:#fff;
-    font-size:clamp(32px,7vw,64px);
-    text-shadow:0 0 10px #00e5ff,0 0 28px #00b7ff;
+.intro-orb.two {
+    right: 12%;
+    bottom: 13%;
+    width: clamp(48px, 8vw, 100px);
+    background: radial-gradient(circle at 30% 30%, #a7f3d0, #10b981 70%);
+    box-shadow: 0 0 20px #10b981, 0 0 50px #059669;
 }
 
-.intro-content p{
-    margin:0;
-    color:#ffc8ff;
-    font-size:clamp(20px,4vw,30px);
-    text-shadow:0 0 10px #ff00cc,0 0 24px #ff00cc;
+.intro-orb.three {
+    right: 24%;
+    top: 16%;
+    width: clamp(24px, 4vw, 50px);
+    background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b 70%);
+    box-shadow: 0 0 15px #f59e0b, 0 0 35px #d97706;
 }
 
-#start-button{
-    padding:14px 28px;
-    border:2px solid #b6fff7;
-    border-radius:999px;
-    background:#063043;
-    color:#fff;
-    font:700 18px Arial,Helvetica,sans-serif;
-    cursor:pointer;
-    box-shadow:0 0 10px #00e5ff,0 0 26px #00b7ff,inset 0 0 12px #00b7ff;
+/* Intro-Text */
+.intro-content {
+    position: relative;
+    z-index: 1;
+    width: min(620px, calc(100% - 40px));
+    padding: 48px 28px;
+    text-align: center;
 }
 
-/* Aktionen im Intro-Bereich: Start und Schließen */
-#intro-actions{
-    position:absolute;
-    right:clamp(20px,5vw,64px);
-    bottom:clamp(20px,5vh,48px);
-    z-index:2;
-    display:flex;
-    gap:12px;
+.intro-content h1 {
+    margin: 0 0 20px;
+    color: #ffffff;
+    font-size: clamp(38px, 7vw, 72px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-shadow:
+        0 0 10px #a855f7,
+        0 0 30px #7c3aed;
 }
 
-#close-button{
-    padding:14px 22px;
-    border:2px solid #ffb3ff;
-    border-radius:999px;
-    background:#360d36;
-    color:#fff;
-    font:700 18px Arial,Helvetica,sans-serif;
-    cursor:pointer;
-    box-shadow:0 0 10px #ff00cc,0 0 26px #ff00cc,inset 0 0 12px #ff00b7;
+.intro-content p {
+    margin: 0;
+    color: #c4b5fd;
+    font-size: clamp(18px, 4vw, 28px);
 }
 
-#start-button:hover,#start-button:focus-visible{
-    background:#07516a;
-    outline:2px solid #fff;
-    outline-offset:4px;
+/* =========================
+   PROFIL-BILDschirm
+========================= */
+#profile-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at 50% 35%, #28184b, transparent 55%),
+        linear-gradient(135deg, #080612, #120d25, #050810);
 }
 
-#close-button:hover,#close-button:focus-visible{
-    background:#5a1257;
-    outline:2px solid #fff;
-    outline-offset:4px;
+#profile-screen[hidden] {
+    display: none;
 }
 
-#intro-comparison{
-    margin-top:14px;
-    color:#b6fff7;
-    font-size:18px;
-    text-shadow:0 0 9px #00e5ff,0 0 20px #00b7ff;
+.profile-panel {
+    width: min(440px, calc(100% - 40px));
+    padding: 32px;
+    border: 1px solid #8b5cf6;
+    border-radius: 8px;
+    background: #120d25;
+    box-shadow: 0 0 40px #7c3aed55;
 }
 
-#quit-button{
-    position:fixed;
-    right:clamp(20px,5vw,64px);
-    bottom:clamp(20px,5vh,48px);
-    z-index:1;
-    padding:12px 22px;
-    border:2px solid #ffb3ff;
-    border-radius:999px;
-    background:#360d36;
-    color:#fff;
-    font:700 16px Arial,Helvetica,sans-serif;
-    cursor:pointer;
-    box-shadow:0 0 10px #ff00cc,0 0 26px #ff00cc,inset 0 0 12px #ff00b7;
+.profile-panel h2 {
+    margin: 0 0 24px;
+    color: #ffffff;
+    font-size: 32px;
 }
 
-#quit-button:hover,#quit-button:focus-visible{
-    background:#5a1257;
-    outline:2px solid #fff;
-    outline-offset:4px;
+.profile-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
 }
 
-svg{
-    width:100vw;
-    height:100vh;
-    display:block;
+.profile-field label {
+    color: #ddd6fe;
+    font-weight: 700;
 }
 
-/* Grafik-Styles für das Spiel: Spielfeld, Schlange und Essen */
-#spielfeld{
-    fill:#081018;
-    stroke:#ff006e;
-    stroke-width:5;
+.profile-field input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #8b5cf6;
+    border-radius: 6px;
+    background: #0b0718;
+    color: #ffffff;
+    font: 16px "Segoe UI", Arial, sans-serif;
+}
 
+.profile-color-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-field input[type="color"] {
+    width: 64px;
+    height: 44px;
+    padding: 3px;
+    border: 1px solid #8b5cf6;
+    border-radius: 6px;
+    background: #0b0718;
+    cursor: pointer;
+}
+
+.profile-preview {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 16px #22c55e;
+}
+
+.profile-error {
+    min-height: 20px;
+    margin: 0 0 12px;
+    color: #fda4af;
+}
+
+#profile-continue {
+    width: 100%;
+    padding: 13px 20px;
+    border: 2px solid #a78bfa;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6d28d9, #4c1d95);
+    color: #ffffff;
+    font: bold 18px "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+}
+
+/* =========================
+   START-BUTTON
+========================= */
+#start-button {
+    margin-top: 30px;
+    padding: 15px 40px;
+    border: 2px solid #a78bfa;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6d28d9, #4c1d95);
+    color: white;
+    font: bold 18px "Segoe UI", Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 0 20px #7c3aed66;
+    transition: .25s ease;
+}
+
+#start-button:hover {
+    transform: scale(1.08);
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    box-shadow: 0 0 35px #a855f7;
+}
+
+/* =========================
+   INTRO BUTTONS
+========================= */
+#intro-actions {
+    position: absolute;
+    right: clamp(20px, 5vw, 64px);
+    bottom: clamp(20px, 5vh, 48px);
+    z-index: 2;
+    display: flex;
+    gap: 12px;
+}
+
+#close-button {
+    padding: 14px 24px;
+    border: 1px solid #fb7185;
+    border-radius: 14px;
+    background: #3b1020;
+    color: white;
+    font: bold 16px Arial, sans-serif;
+    cursor: pointer;
+    transition: .2s;
+}
+
+#close-button:hover {
+    background: #9f1239;
+    box-shadow: 0 0 20px #fb7185;
+    transform: translateY(-3px);
+}
+
+/* =========================
+   VERGLEICH
+========================= */
+#intro-comparison {
+    margin-top: 16px;
+    color: #86efac;
+    font-size: 18px;
+}
+
+/* =========================
+   QUIT-BUTTON
+========================= */
+#quit-button {
+    position: fixed;
+    right: clamp(20px, 5vw, 64px);
+    bottom: clamp(20px, 5vh, 48px);
+    z-index: 1;
+    padding: 12px 24px;
+    border: 1px solid #fb7185;
+    border-radius: 14px;
+    background: #3b1020;
+    color: white;
+    font: bold 16px Arial, sans-serif;
+    cursor: pointer;
+    transition: .25s;
+}
+
+#quit-button:hover {
+    background: #9f1239;
+    box-shadow: 0 0 20px #fb7185;
+    transform: translateY(-3px);
+}
+
+/* =========================
+   SPIEL
+========================= */
+svg {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+}
+
+/* Spielfeld */
+#spielfeld {
+    fill: #0c1020;
+    stroke: #8b5cf6;
+    stroke-width: 4;
     filter:
-        drop-shadow(0 0 8px #ff006e)
-        drop-shadow(0 0 18px #ff006e);
+        drop-shadow(0 0 8px #8b5cf6)
+        drop-shadow(0 0 18px #6d28d9);
 }
 
 /* Schlangenkopf */
-#circle-0{
-    fill:url(#kopfGradient);
-    stroke:#ffffff;
-    stroke-width:2;
-
+#circle-0 {
+    fill: url(#kopfGradient);
+    stroke: #d1fae5;
+    stroke-width: 2;
     filter:
-        drop-shadow(0 0 10px #00e5ff)
-        drop-shadow(0 0 20px #00e5ff);
+        drop-shadow(0 0 8px #34d399)
+        drop-shadow(0 0 18px #10b981);
 }
 
 /* Schlangenkörper */
-[id^="circle-"]:not(#circle-0){
-    fill:url(#bodyGradient);
-
-    stroke:#ffb3ff;
-    stroke-width:1.5;
-
+[id^="circle-"]:not(#circle-0) {
+    fill: url(#bodyGradient);
+    stroke: #86efac;
+    stroke-width: 1.5;
     filter:
-        drop-shadow(0 0 6px #ff00cc)
-        drop-shadow(0 0 14px #ff00cc);
+        drop-shadow(0 0 5px #22c55e)
+        drop-shadow(0 0 12px #16a34a);
 }
 
-/* Essen */
-[id^="food-"]{
-    fill:url(#foodGradient);
-    stroke:#ffffff;
-    stroke-width:2;
+/* Großes Essen */
+[id^="food-"] {
+    fill: url(#foodGradient);
+    stroke: #fef3c7;
+    stroke-width: 2;
     filter:
-        drop-shadow(0 0 8px red)
-        drop-shadow(0 0 18px red);
+        drop-shadow(0 0 8px #f59e0b)
+        drop-shadow(0 0 16px #f97316);
 }
 
-/* Essen klein */
-[id^="small_food-"]{
-    fill:url(#small_foodGradient);
-    stroke:#ffffff;
-    stroke-width:2;
+/* Kleines Essen */
+[id^="small_food-"] {
+    fill: url(#small_foodGradient);
+    stroke: #fff7ed;
+    stroke-width: 1.5;
     filter:
-        drop-shadow(0 0 8px red)
-        drop-shadow(0 0 18px rgb(255, 0, 0));
+        drop-shadow(0 0 6px #fb923c)
+        drop-shadow(0 0 14px #f97316);
 }
 
-#angry-bird-0{
-    fill:#2da44e;
-    stroke:#1a7f37;
-    stroke-width:2;
-    filter:drop-shadow(0 0 6px rgba(45,164,78,0.65));
+[id^="angry-bird-"] {
+    filter:
+        drop-shadow(0 0 5px #a855f7)
+        drop-shadow(0 0 12px #7c3aed);
 }
 
+/* =========================
+   BUTTON FOCUS
+========================= */
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
 </style>
 </head>
 
 <body>
 
+<!-- Profil-Bildschirm vor dem Intro -->
+<section id="profile-screen" aria-labelledby="profile-title">
+    <div class="profile-panel">
+        <h2 id="profile-title">Dein Spieler</h2>
+        <div class="profile-field">
+            <label for="player-name">Name</label>
+            <input
+                id="player-name"
+                type="text"
+                maxlength="20"
+                autocomplete="nickname"
+                placeholder="Wie heißt du?">
+        </div>
+        <div class="profile-field">
+            <label for="player-color">Farbe</label>
+            <div class="profile-color-row">
+                <input id="player-color" type="color" value="#22c55e">
+                <span id="profile-preview" class="profile-preview" aria-hidden="true"></span>
+            </div>
+        </div>
+        <p id="profile-error" class="profile-error" role="alert"></p>
+        <button id="profile-continue" type="button">Weiter</button>
+    </div>
+</section>
+
 <!-- Intro-Bildschirm, der vor dem Spiel angezeigt wird -->
-<section id="intro-screen" aria-labelledby="intro-title">
+<section id="intro-screen" aria-labelledby="intro-title" hidden>
     <span class="intro-orb one" aria-hidden="true"></span>
     <span class="intro-orb two" aria-hidden="true"></span>
     <span class="intro-orb three" aria-hidden="true"></span>
@@ -225,7 +393,7 @@ svg{
     </div>
     <div id="intro-actions">
         <!-- Start-Schaltfläche zum Beginnen des Spiels -->
-        <button id="start-button" type="button">Weiter</button>
+        <button id="start-button" type="button">Starten</button>
         <!-- Schaltfläche zum Schließen des Intro-Screens -->
         <button id="close-button" type="button" hidden>Schließen</button>
     </div>
