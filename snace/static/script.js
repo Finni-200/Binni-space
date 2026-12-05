@@ -23,6 +23,122 @@ const quitButton = document.getElementById("quit-button");
 
 let playerName = "";
 let playerColor = profileColorInput.value;
+let lobbyStatus = null;
+let localReady = false;
+
+const multiplayerUrl = `${window.location.protocol}//${window.location.hostname}:5003`;
+const multiplayerSocket = window.io ? window.io(multiplayerUrl) : null;
+
+if (multiplayerSocket) {
+    multiplayerSocket.on("connect", () => {
+        console.log("Mit Multiplayer-Server verbunden:", multiplayerUrl);
+    });
+
+    multiplayerSocket.on("game_state", (state) => {
+        renderMultiplayerState(state);
+    });
+
+    multiplayerSocket.on("lobby_status", (status) => {
+        lobbyStatus = status;
+        const lobbyStatusText = document.getElementById("lobby-status-text");
+        if (lobbyStatusText) {
+            lobbyStatusText.textContent =
+                `${status.player_count}/${status.maximum_players} Spieler bereit: ` +
+                `${status.ready_players}/${status.player_count}`;
+        }
+
+        if (status.started) {
+            startButton.textContent = "Spiel läuft";
+        } else if (status.can_start) {
+            startButton.textContent = "Spiel starten";
+        } else if (localReady) {
+            startButton.textContent = "Warte auf andere";
+        } else {
+            startButton.textContent = "Bereit melden";
+        }
+    });
+
+    multiplayerSocket.on("lobby_joined", (result) => {
+        console.log("Lobby-Beitritt erfolgreich:", result.player);
+    });
+
+    multiplayerSocket.on("lobby_started", () => {
+        gameStarted = true;
+        introScreen.hidden = true;
+        quitButton.hidden = false;
+    });
+
+    multiplayerSocket.on("lobby_error", (error) => {
+        console.error(error.error || "Lobby-Fehler", error);
+        if (error.error) {
+            const lobbyStatusText = document.getElementById("lobby-status-text");
+            if (lobbyStatusText) {
+                lobbyStatusText.textContent = error.error;
+            }
+        }
+    });
+}
+
+function renderMultiplayerState(state) {
+    const snakes = state.snakes || [];
+
+    snakes.forEach((snakeData, playerIndex) => {
+        const segments = snakeData.segments || [];
+
+        segments.forEach((segment, segmentIndex) => {
+            const elementId = `multiplayer-${playerIndex}-${segmentIndex}`;
+            let elem = document.getElementById(elementId);
+
+            if (!elem) {
+                elem = document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "circle"
+                );
+                elem.setAttribute("id", elementId);
+                svg.appendChild(elem);
+            }
+
+            elem.setAttribute("cx", segment.cx);
+            elem.setAttribute("cy", segment.cy);
+            elem.setAttribute("r", segment.r);
+            elem.setAttribute("fill", segment.color);
+            elem.style.filter = `drop-shadow(0 0 8px ${segment.color})`;
+        });
+
+        const existingSegments = Array.from(
+            svg.querySelectorAll(`[id^="multiplayer-${playerIndex}-"]`)
+        );
+        existingSegments.forEach((elem) => {
+            const segmentIndex = Number(elem.id.split("-").pop());
+            if (segmentIndex >= segments.length) {
+                elem.remove();
+            }
+        });
+
+        if (segments.length > 0) {
+            const head = segments[0];
+            let nameLabel = document.getElementById(`multiplayer-name-${playerIndex}`);
+            if (!nameLabel) {
+                nameLabel = document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "text"
+                );
+                nameLabel.setAttribute("id", `multiplayer-name-${playerIndex}`);
+                nameLabel.setAttribute("text-anchor", "middle");
+                nameLabel.setAttribute("font-size", "18");
+                nameLabel.setAttribute("font-weight", "700");
+                nameLabel.setAttribute("fill", "#ffffff");
+                nameLabel.setAttribute("stroke", "#1a1033");
+                nameLabel.setAttribute("stroke-width", "3");
+                nameLabel.setAttribute("paint-order", "stroke");
+                svg.appendChild(nameLabel);
+            }
+            nameLabel.textContent = snakeData.name;
+            nameLabel.setAttribute("x", head.cx);
+            nameLabel.setAttribute("y", head.cy - head.r - 10);
+        }
+    });
+}
 
 profileColorInput.addEventListener("input", () => {
     playerColor = profileColorInput.value;
@@ -43,21 +159,27 @@ profileContinue.addEventListener("click", () => {
     profileError.textContent = "";
     profileScreen.hidden = true;
     introScreen.hidden = false;
+
+    if (multiplayerSocket) {
+        multiplayerSocket.emit("lobby_join", { name: playerName });
+    }
 });
 
-startButton.addEventListener("click", async () => {
-    try {
-        const response = await fetch("/api/start-game", { method: "POST" });
-        if (!response.ok) {
-            throw new Error("Der Spielstart wurde abgelehnt.");
-        }
-        gameStarted = true;
-        scoreSubmitted = false;
-        introScreen.hidden = true;
-        closeButton.hidden = true;
-        quitButton.hidden = false;
-    } catch (error) {
-        console.error("Spiel konnte nicht gestartet werden:", error);
+startButton.addEventListener("click", () => {
+    if (!multiplayerSocket || !multiplayerSocket.connected) {
+        console.error("Nicht mit dem Multiplayer-Server verbunden.");
+        return;
+    }
+
+    if (!localReady) {
+        localReady = true;
+        multiplayerSocket.emit("lobby_ready", { ready: true });
+        startButton.textContent = "Warte auf andere";
+        return;
+    }
+
+    if (lobbyStatus && lobbyStatus.can_start) {
+        multiplayerSocket.emit("lobby_start");
     }
 });
 
@@ -134,10 +256,7 @@ feld.setAttribute("width", displayFieldWidth);
 feld.setAttribute("height", displayFieldHeight);
 
 
-    // WICHTIG:
-    // Erst nachdem das Backend die neue Schlange erstellt hat,
-    // die Schlange sofort aktualisieren.
-    await updateSnake();
+    // Bewegungsdaten kommen jetzt über den Multiplayer-Socket.
 }
 
 
@@ -466,7 +585,9 @@ document.addEventListener(
 
         if (richtung) {
             event.preventDefault();
-            await fetch("/richtung/" + richtung);
+            if (multiplayerSocket && multiplayerSocket.connected) {
+                multiplayerSocket.emit("game_direction", { direction: richtung });
+            }
         }
 
     }
@@ -482,13 +603,6 @@ document.addEventListener(
 // updateViewport wartet dabei auf das Backend
 // und lädt anschließend sofort die richtige Schlange.
 updateViewport();
-
-
-// Danach regelmäßig aktualisieren
-setInterval(
-    updateSnake,
-    100
-);
 
 
 // Bei Fenstergrößenänderung

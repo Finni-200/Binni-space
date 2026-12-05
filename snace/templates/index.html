@@ -352,6 +352,7 @@ button:focus-visible {
     outline-offset: 4px;
 }
 </style>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 </head>
 
 <body>
@@ -390,6 +391,7 @@ button:focus-visible {
         <h1 id="intro-title">Snace</h1>
         <p id="intro-score">{% if last_result %}Dein letzter Score ist {{ last_result.score }}{% else %}Noch kein Score gespeichert{% endif %}</p>
         <p id="intro-comparison" hidden></p>
+        <p id="lobby-status-text">Verbinde mit Multiplayer-Server...</p>
     </div>
     <div id="intro-actions">
         <!-- Start-Schaltfläche zum Beginnen des Spiels -->
