@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, render_template, request
+from multiplayer_server import socketio
 from data import Data
 from game import Game
 from score_database import ScoreDatabase
@@ -8,6 +9,7 @@ import time
 
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
+socketio.init_app(app, cors_allowed_origins="*")
 
 LINE_COLOR = "#ff0000ff"
 LINE_WIDTH = 4
@@ -135,4 +137,4 @@ if __name__ == "__main__":
     )
     snake_thread.start()
     angry_bird_thread.start()
-    app.run(debug=True, use_reloader=False, port=5002)
+    socketio.run(app, host="0.0.0.0", port=5002, debug=False, use_reloader=False, allow_unsafe_werkzeug=True)
