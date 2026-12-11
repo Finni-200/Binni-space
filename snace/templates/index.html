@@ -338,10 +338,16 @@ svg {
         drop-shadow(0 0 14px #f97316);
 }
 
+/* Angry Birds Design */
 [id^="angry-bird-"] {
+    fill: url(#birdGradient);
+    stroke: #fef3c7;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
     filter:
-        drop-shadow(0 0 5px #a855f7)
-        drop-shadow(0 0 12px #7c3aed);
+        drop-shadow(0 0 7px #f59e0b)
+        drop-shadow(0 0 15px #f97316);
 }
 
 /* =========================
@@ -518,7 +524,13 @@ button:focus-visible {
     <stop offset="100%" stop-color="#00ff00"/>
 </radialGradient>
 
-<!-- SVG-Verläufe und Farbdesign für Schlange, Essen und Gegner -->
+<!-- HIER EINFÜGEN -->
+<radialGradient id="birdGradient" cx="30%" cy="25%" r="75%">
+    <stop offset="0%" stop-color="#fff7ad"/>
+    <stop offset="45%" stop-color="#ff9f43"/>
+    <stop offset="100%" stop-color="#e04418"/>
+</radialGradient>
+
 </defs>
 
 <!-- JavaScript-Datei für Spielsteuerung und Animation -->
