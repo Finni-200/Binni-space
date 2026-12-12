@@ -2,13 +2,14 @@ from threading import Lock
 from time import sleep
 from random import randint
 from uuid import uuid4
-from flask import request
+from flask import Flask, jsonify, request
 from flask_socketio import SocketIO, emit
 from flask_socketio import join_room, leave_room
 from snace import Snace
 
 
 
+app = Flask(__name__)
 socketio = SocketIO(cors_allowed_origins="*")
 MIN_PLAYERS = 2
 MAX_PLAYERS = 3

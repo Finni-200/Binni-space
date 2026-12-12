@@ -2,15 +2,14 @@ import os
 import threading
 import time
 
-from flask import Flask, jsonify, render_template, request
-from multiplayer_server import socketio
+from flask import jsonify, render_template, request
+from multiplayer_server import app, socketio
 from data import Data
 from game import Game
 from score_database import ScoreDatabase
 from spiel_feld import Spiel_Feld
 
 
-app = Flask(__name__, template_folder="templates", static_folder="static")
 socketio.init_app(app, cors_allowed_origins="*")
 
 LINE_COLOR = "#ff0000ff"
@@ -101,7 +100,7 @@ def finish_current_game():
 
 
 @app.route("/api/start-game", methods=["POST"])
-def start_game():
+def start_single_player_game():
     global game, game_result
 
     with game_lock:
