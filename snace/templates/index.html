@@ -534,6 +534,9 @@ button:focus-visible {
 </defs>
 
 <!-- JavaScript-Datei für Spielsteuerung und Animation -->
+<script>
+window.MULTIPLAYER_URL = JSON.parse('{{ multiplayer_url|tojson }}');
+</script>
 <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>

@@ -1,11 +1,13 @@
+import os
+import threading
+import time
+
 from flask import Flask, jsonify, render_template, request
 from multiplayer_server import socketio
 from data import Data
 from game import Game
 from score_database import ScoreDatabase
 from spiel_feld import Spiel_Feld
-import threading
-import time
 
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
@@ -64,6 +66,7 @@ def index():
         **Data.get_index_data(game, spielfeld, score_database),
         line_color=LINE_COLOR,
         line_width=LINE_WIDTH,
+        multiplayer_url=os.environ.get("MULTIPLAYER_URL", ""),
     )
 
 
@@ -137,4 +140,11 @@ if __name__ == "__main__":
     )
     snake_thread.start()
     angry_bird_thread.start()
-    socketio.run(app, host="0.0.0.0", port=5002, debug=False, use_reloader=False, allow_unsafe_werkzeug=True)
+    socketio.run(
+        app,
+        host="0.0.0.0",
+        port=5002,
+        debug=False,
+        use_reloader=False,
+        allow_unsafe_werkzeug=True,
+    )

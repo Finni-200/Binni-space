@@ -26,7 +26,9 @@ let playerColor = profileColorInput.value;
 let lobbyStatus = null;
 let localReady = false;
 
-const multiplayerSocket = window.io ? window.io() : null;
+const multiplayerUrl =
+    window.MULTIPLAYER_URL || window.location.origin;
+const multiplayerSocket = window.io ? window.io(multiplayerUrl) : null;
 
 if (multiplayerSocket) {
     multiplayerSocket.on("connect", () => {
