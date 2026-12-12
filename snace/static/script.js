@@ -35,6 +35,15 @@ if (multiplayerSocket) {
         console.log("Mit Multiplayer-Server verbunden:", multiplayerUrl);
     });
 
+    multiplayerSocket.on("connect_error", (error) => {
+        console.error("Verbindung zum Multiplayer-Server fehlgeschlagen:", error);
+        const lobbyStatusText = document.getElementById("lobby-status-text");
+        if (lobbyStatusText) {
+            lobbyStatusText.textContent =
+                "Keine Verbindung zum Multiplayer-Server.";
+        }
+    });
+
     multiplayerSocket.on("game_state", (state) => {
         renderMultiplayerState(state);
     });
@@ -179,9 +188,7 @@ startButton.addEventListener("click", () => {
         return;
     }
 
-    if (lobbyStatus && lobbyStatus.can_start) {
-        multiplayerSocket.emit("lobby_start");
-    }
+    multiplayerSocket.emit("lobby_start");
 });
 
 closeButton.addEventListener("click", () => {
