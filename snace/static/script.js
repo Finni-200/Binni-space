@@ -27,6 +27,7 @@ let playerColor = profileColorInput.value;
 let lobbyStatus = null;
 let localReady = false;
 let joinedLobby = false;
+let joinRequested = false;
 
 const multiplayerUrl =
     window.MULTIPLAYER_URL || window.location.origin;
@@ -190,18 +191,35 @@ profileContinue.addEventListener("click", () => {
     introScreen.hidden = false;
 
     if (multiplayerSocket) {
+        joinRequested = true;
         multiplayerSocket.emit("lobby_join", { name: playerName });
+        readyButton.disabled = false;
+    } else {
+        const lobbyStatusText = document.getElementById("lobby-status-text");
+        if (lobbyStatusText) {
+            lobbyStatusText.textContent =
+                "Socket.IO konnte nicht geladen werden.";
+        }
     }
 });
 
 readyButton.addEventListener("click", () => {
-    if (!multiplayerSocket || !multiplayerSocket.connected) {
-        console.error("Nicht mit dem Multiplayer-Server verbunden.");
+    if (!multiplayerSocket) {
+        console.error("Socket.IO ist nicht geladen.");
         return;
+    }
+
+    if (!multiplayerSocket.connected) {
+        multiplayerSocket.connect();
     }
 
     if (localReady) {
         return;
+    }
+
+    if (!joinRequested) {
+        joinRequested = true;
+        multiplayerSocket.emit("lobby_join", { name: playerName });
     }
 
     localReady = true;
