@@ -198,6 +198,7 @@ html, body {
 /* =========================
    START-BUTTON
 ========================= */
+#ready-button,
 #start-button {
     margin-top: 30px;
     padding: 15px 40px;
@@ -211,10 +212,18 @@ html, body {
     transition: .25s ease;
 }
 
+#ready-button:hover,
 #start-button:hover {
     transform: scale(1.08);
     background: linear-gradient(135deg, #8b5cf6, #6d28d9);
     box-shadow: 0 0 35px #a855f7;
+}
+
+#ready-button:disabled,
+#start-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+    transform: none;
 }
 
 /* =========================
@@ -400,8 +409,8 @@ button:focus-visible {
         <p id="lobby-status-text">Verbinde mit Multiplayer-Server...</p>
     </div>
     <div id="intro-actions">
-        <!-- Start-Schaltfläche zum Beginnen des Spiels -->
-        <button id="start-button" type="button">Starten</button>
+        <button id="ready-button" type="button" disabled>Bereit melden</button>
+        <button id="start-button" type="button" disabled>Spiel starten</button>
         <!-- Schaltfläche zum Schließen des Intro-Screens -->
         <button id="close-button" type="button" hidden>Schließen</button>
     </div>

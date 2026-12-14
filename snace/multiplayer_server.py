@@ -198,6 +198,17 @@ def start_game_loop():
     socketio.start_background_task(run_game_loop)
 
 
+def start_lobby_locked():
+    global game_started
+    game_started = True
+    initialize_player_snakes()
+    start_game_loop()
+    socketio.emit("lobby_started", {
+        "started": True,
+        "players": list(players.values()),
+    }, to=LOBBY_ROOM)
+
+
 # Kleiner erster WebSocket-Schritt: Verbindung bestätigen und trennen melden.
 @socketio.on("connect")
 def handle_connect():
@@ -351,13 +362,7 @@ def handle_lobby_start():
             })
             return
 
-        game_started = True
-        initialize_player_snakes()
-        start_game_loop()
-        socketio.emit("lobby_started", {
-            "started": True,
-            "players": list(players.values()),
-        }, to=LOBBY_ROOM)
+        start_lobby_locked()
 
     broadcast_lobby_status()
 
