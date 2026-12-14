@@ -68,8 +68,8 @@ if (multiplayerSocket) {
             startButton.textContent = "Spiel starten";
             startButton.disabled = false;
         } else if (localReady) {
-            startButton.textContent = "Warte auf andere";
-            startButton.disabled = true;
+            startButton.textContent = "Spiel starten";
+            startButton.disabled = false;
         } else {
             startButton.textContent = "Spiel starten";
             startButton.disabled = true;
