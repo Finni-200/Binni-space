@@ -64,16 +64,12 @@ if (multiplayerSocket) {
             startButton.textContent = "Spiel läuft";
             startButton.disabled = true;
             readyButton.disabled = true;
-        } else if (status.can_start) {
-            startButton.textContent = "Spiel starten";
-            startButton.disabled = false;
-        } else if (localReady) {
-            startButton.textContent = "Spiel starten";
-            startButton.disabled = false;
         } else {
             startButton.textContent = "Spiel starten";
-            startButton.disabled = true;
+            startButton.disabled = !status.can_start;
         }
+        
+        readyButton.disabled = !joinedLobby || localReady || status.started;
 
         if (!joinedLobby) {
             readyButton.disabled = true;
@@ -191,14 +187,15 @@ profileContinue.addEventListener("click", () => {
     introScreen.hidden = false;
 
     if (multiplayerSocket) {
-        joinRequested = true;
-        multiplayerSocket.emit("lobby_join", { name: playerName });
-        readyButton.disabled = false;
+        multiplayerSocket.emit("lobby_join", {
+            name: playerName,
+            color: playerColor
+        });
     } else {
         const lobbyStatusText = document.getElementById("lobby-status-text");
         if (lobbyStatusText) {
             lobbyStatusText.textContent =
-                "Socket.IO konnte nicht geladen werden.";
+                "Keine Verbindung zum Multiplayer-Server.";
         }
     }
 });
@@ -219,7 +216,7 @@ readyButton.addEventListener("click", () => {
 
     if (!joinRequested) {
         joinRequested = true;
-        multiplayerSocket.emit("lobby_join", { name: playerName });
+        multiplayerSocket.emit("lobby_join", { name: playerName, color: playerColor });
     }
 
     localReady = true;
