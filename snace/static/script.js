@@ -36,6 +36,7 @@ const multiplayerSocket = window.io ? window.io(multiplayerUrl) : null;
 if (multiplayerSocket) {
     multiplayerSocket.on("connect", () => {
         console.log("Mit Multiplayer-Server verbunden:", multiplayerUrl);
+        multiplayerSocket.emit("lobby_status_request");
     });
 
     multiplayerSocket.on("connect_error", (error) => {
@@ -191,23 +192,34 @@ profileContinue.addEventListener("click", () => {
             name: playerName,
             color: playerColor
         });
+        if (!multiplayerSocket.connected) {
+            multiplayerSocket.connect();
+        }
     } else {
         const lobbyStatusText = document.getElementById("lobby-status-text");
         if (lobbyStatusText) {
             lobbyStatusText.textContent =
                 "Keine Verbindung zum Multiplayer-Server.";
         }
+        joinedLobby = true;
+        readyButton.disabled = false;
     }
 });
 
 readyButton.addEventListener("click", () => {
-    if (!multiplayerSocket) {
-        console.error("Socket.IO ist nicht geladen.");
+    if (!multiplayerSocket || !multiplayerSocket.connected) {
+        localReady = true;
+        joinedLobby = true;
+        readyButton.textContent = "Bereit";
+        readyButton.disabled = true;
+        startButton.disabled = false;
+        startButton.textContent = "Einzelspiel starten";
+        const lobbyStatusText = document.getElementById("lobby-status-text");
+        if (lobbyStatusText) {
+            lobbyStatusText.textContent =
+                "Lokales Einzelspiel - Multiplayer ist nicht verbunden.";
+        }
         return;
-    }
-
-    if (!multiplayerSocket.connected) {
-        multiplayerSocket.connect();
     }
 
     if (localReady) {
@@ -227,12 +239,38 @@ readyButton.addEventListener("click", () => {
 
 startButton.addEventListener("click", () => {
     if (!multiplayerSocket || !multiplayerSocket.connected) {
-        console.error("Nicht mit dem Multiplayer-Server verbunden.");
+        startLocalGame();
         return;
     }
 
     multiplayerSocket.emit("lobby_start");
 });
+
+async function startLocalGame() {
+    startButton.disabled = true;
+    try {
+        const response = await fetch("/api/start-game", { method: "POST" });
+        if (!response.ok) {
+            throw new Error(`Start fehlgeschlagen (${response.status})`);
+        }
+        const data = await response.json();
+        if (!data.started) {
+            throw new Error("Das Spiel konnte nicht gestartet werden.");
+        }
+        gameStarted = true;
+        scoreSubmitted = false;
+        introScreen.hidden = true;
+        quitButton.hidden = false;
+    } catch (error) {
+        console.error(error);
+        startButton.disabled = false;
+        const lobbyStatusText = document.getElementById("lobby-status-text");
+        if (lobbyStatusText) {
+            lobbyStatusText.textContent =
+                "Das Spiel konnte nicht gestartet werden.";
+        }
+    }
+}
 
 closeButton.addEventListener("click", () => {
     window.close();
