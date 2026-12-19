@@ -29,6 +29,7 @@ let localReady = false;
 let joinedLobby = false;
 let joinRequested = false;
 let pendingReady = false;
+let multiplayerStartRequested = false;
 
 const multiplayerUrl =
     window.MULTIPLAYER_URL || window.location.origin;
@@ -91,6 +92,15 @@ if (multiplayerSocket) {
                 `${status.ready_players}/${status.player_count}`;
         }
         updateLobbyControls();
+
+        if (
+            status.can_start &&
+            !status.started &&
+            !multiplayerStartRequested
+        ) {
+            multiplayerStartRequested = true;
+            multiplayerSocket.emit("lobby_start");
+        }
     });
 
     multiplayerSocket.on("lobby_joined", (result) => {
@@ -117,6 +127,13 @@ if (multiplayerSocket) {
             if (lobbyStatusText) {
                 lobbyStatusText.textContent = error.error;
             }
+        }
+        if (
+            lobbyStatus &&
+            lobbyStatus.can_start &&
+            !lobbyStatus.started
+        ) {
+            multiplayerStartRequested = false;
         }
     });
 }
@@ -204,6 +221,7 @@ profileContinue.addEventListener("click", () => {
 
     if (multiplayerSocket) {
         joinedLobby = false;
+        multiplayerStartRequested = false;
         multiplayerSocket.emit("lobby_join", {
             name: playerName,
             color: playerColor
