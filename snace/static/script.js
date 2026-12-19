@@ -61,7 +61,23 @@ function updateLobbyControls() {
 if (multiplayerSocket) {
     multiplayerSocket.on("connect", () => {
         console.log("Mit Multiplayer-Server verbunden:", multiplayerUrl);
+        if (playerName && !joinedLobby && !joinRequested) {
+            multiplayerSocket.emit("lobby_join", {
+                name: playerName,
+                color: playerColor
+            });
+            joinRequested = true;
+        }
         multiplayerSocket.emit("lobby_status_request");
+    });
+
+    multiplayerSocket.on("disconnect", () => {
+        joinedLobby = false;
+        joinRequested = false;
+        localReady = false;
+        pendingReady = false;
+        multiplayerStartRequested = false;
+        lobbyStatus = null;
     });
 
     multiplayerSocket.on("connect_error", (error) => {
@@ -106,10 +122,18 @@ if (multiplayerSocket) {
     multiplayerSocket.on("lobby_joined", (result) => {
         console.log("Lobby-Beitritt erfolgreich:", result.player);
         joinedLobby = true;
+        joinRequested = false;
         if (pendingReady) {
             pendingReady = false;
             localReady = true;
             multiplayerSocket.emit("lobby_ready", { ready: true });
+        }
+        updateLobbyControls();
+    });
+
+    multiplayerSocket.on("lobby_ready_updated", (result) => {
+        if (result.player && result.player.ready) {
+            localReady = true;
         }
         updateLobbyControls();
     });
@@ -221,6 +245,7 @@ profileContinue.addEventListener("click", () => {
 
     if (multiplayerSocket) {
         joinedLobby = false;
+        joinRequested = true;
         multiplayerStartRequested = false;
         multiplayerSocket.emit("lobby_join", {
             name: playerName,
