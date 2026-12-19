@@ -510,8 +510,20 @@ def start_game():
             return jsonify(
                 {"error": f"Mindestens {MIN_PLAYERS} Spieler werden benötigt."}
             ), 409
+        if len(players) > MAX_PLAYERS:
+            return jsonify({"error": "Die Lobby ist voll."}), 409
         if game_started:
             return jsonify({"error": "Das Spiel wurde bereits gestartet."}), 409
+        not_ready_players = [
+            player["name"]
+            for player in players.values()
+            if not player["ready"]
+        ]
+        if not_ready_players:
+            return jsonify({
+                "error": "Alle Spieler müssen bereit sein:",
+                "not_ready_players": not_ready_players,
+            }), 409
         game_started = True
         initialize_player_snakes()
         start_game_loop()

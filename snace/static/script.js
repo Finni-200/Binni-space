@@ -28,10 +28,34 @@ let lobbyStatus = null;
 let localReady = false;
 let joinedLobby = false;
 let joinRequested = false;
+let pendingReady = false;
 
 const multiplayerUrl =
     window.MULTIPLAYER_URL || window.location.origin;
 const multiplayerSocket = window.io ? window.io(multiplayerUrl) : null;
+
+function updateLobbyControls() {
+    if (!multiplayerSocket || !multiplayerSocket.connected) {
+        readyButton.textContent = "Bereit melden";
+        readyButton.disabled = false;
+        startButton.textContent = "Einzelspiel starten";
+        startButton.disabled = false;
+        return;
+    }
+
+    if (lobbyStatus && lobbyStatus.started) {
+        readyButton.textContent = "Bereit";
+        readyButton.disabled = true;
+        startButton.textContent = "Spiel läuft";
+        startButton.disabled = true;
+        return;
+    }
+
+    readyButton.textContent = localReady ? "Bereit" : "Bereit melden";
+    readyButton.disabled = localReady || !joinedLobby;
+    startButton.textContent = "Spiel starten";
+    startButton.disabled = !lobbyStatus || !lobbyStatus.can_start;
+}
 
 if (multiplayerSocket) {
     multiplayerSocket.on("connect", () => {
@@ -46,6 +70,12 @@ if (multiplayerSocket) {
             lobbyStatusText.textContent =
                 "Keine Verbindung zum Multiplayer-Server.";
         }
+        lobbyStatus = null;
+        joinedLobby = false;
+        readyButton.textContent = "Bereit melden";
+        readyButton.disabled = false;
+        startButton.textContent = "Einzelspiel starten";
+        startButton.disabled = false;
     });
 
     multiplayerSocket.on("game_state", (state) => {
@@ -60,33 +90,18 @@ if (multiplayerSocket) {
                 `${status.player_count}/${status.maximum_players} Spieler bereit: ` +
                 `${status.ready_players}/${status.player_count}`;
         }
-
-        if (status.started) {
-            startButton.textContent = "Spiel läuft";
-            startButton.disabled = true;
-            readyButton.disabled = true;
-        } else {
-            startButton.textContent = "Spiel starten";
-            startButton.disabled = !status.can_start;
-        }
-        
-        readyButton.disabled = !joinedLobby || localReady || status.started;
-
-        if (!joinedLobby) {
-            readyButton.disabled = true;
-        } else if (localReady) {
-            readyButton.textContent = "Bereit";
-            readyButton.disabled = true;
-        } else {
-            readyButton.textContent = "Bereit melden";
-            readyButton.disabled = false;
-        }
+        updateLobbyControls();
     });
 
     multiplayerSocket.on("lobby_joined", (result) => {
         console.log("Lobby-Beitritt erfolgreich:", result.player);
         joinedLobby = true;
-        readyButton.disabled = false;
+        if (pendingReady) {
+            pendingReady = false;
+            localReady = true;
+            multiplayerSocket.emit("lobby_ready", { ready: true });
+        }
+        updateLobbyControls();
     });
 
     multiplayerSocket.on("lobby_started", () => {
@@ -188,6 +203,7 @@ profileContinue.addEventListener("click", () => {
     introScreen.hidden = false;
 
     if (multiplayerSocket) {
+        joinedLobby = false;
         multiplayerSocket.emit("lobby_join", {
             name: playerName,
             color: playerColor
@@ -195,6 +211,12 @@ profileContinue.addEventListener("click", () => {
         if (!multiplayerSocket.connected) {
             multiplayerSocket.connect();
         }
+        lobbyStatus = null;
+        localReady = false;
+        readyButton.textContent = "Verbinden...";
+        readyButton.disabled = true;
+        startButton.textContent = "Spiel starten";
+        startButton.disabled = true;
     } else {
         const lobbyStatusText = document.getElementById("lobby-status-text");
         if (lobbyStatusText) {
@@ -202,7 +224,9 @@ profileContinue.addEventListener("click", () => {
                 "Keine Verbindung zum Multiplayer-Server.";
         }
         joinedLobby = true;
-        readyButton.disabled = false;
+        lobbyStatus = null;
+        localReady = false;
+        updateLobbyControls();
     }
 });
 
@@ -226,20 +250,27 @@ readyButton.addEventListener("click", () => {
         return;
     }
 
-    if (!joinRequested) {
+    if (!joinedLobby) {
         joinRequested = true;
+        pendingReady = true;
         multiplayerSocket.emit("lobby_join", { name: playerName, color: playerColor });
+        readyButton.disabled = true;
+        readyButton.textContent = "Verbinden...";
+        return;
     }
 
     localReady = true;
     multiplayerSocket.emit("lobby_ready", { ready: true });
-    readyButton.textContent = "Bereit";
-    readyButton.disabled = true;
+    updateLobbyControls();
 });
 
 startButton.addEventListener("click", () => {
     if (!multiplayerSocket || !multiplayerSocket.connected) {
         startLocalGame();
+        return;
+    }
+
+    if (!lobbyStatus || !lobbyStatus.can_start) {
         return;
     }
 
